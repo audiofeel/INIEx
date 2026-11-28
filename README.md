@@ -1,173 +1,173 @@
 # INIEx
 
-**INIEx** is a small Windows command-line utility for reading, querying, enumerating and updating INI files. It supports nested section paths and is particularly useful from the **Inno Setup Preprocessor**, where values from an external INI file can be used while the installer is being compiled.
+**INIEx** — небольшая консольная утилита для Windows, предназначенная для чтения, поиска, перечисления и изменения INI-файлов. Она поддерживает вложенные пути секций и особенно полезна при работе с **препроцессором Inno Setup**: значения из внешнего INI-файла можно использовать непосредственно во время компиляции установщика.
 
-INIEx is independent of FMXBridge and FMXPixie. It can be used in an ordinary Inno Setup project or from any other process that can launch a command-line program.
+INIEx не зависит от FMXBridge и FMXPixie. Утилиту можно использовать в обычном проекте Inno Setup, а также из любого другого процесса, который умеет запускать консольные программы.
 
-## Features
+## Возможности
 
-- Read values from ordinary and nested sections.
-- Check whether sections, subsections and keys exist.
-- Enumerate section keys and nested sections.
-- Return either direct child sections or all descendants.
-- Calculate the total size from values stored in nested sections.
-- Update existing INI values and create keys or sections when needed.
-- Read UTF-8 INI files and write updated files as UTF-8 without a BOM.
-- Optionally write the command result to a text file.
+- Чтение значений из обычных и вложенных секций.
+- Проверка существования секций, подразделов и ключей.
+- Перечисление ключей секции и вложенных секций.
+- Получение только дочерних секций первого уровня или всех вложенных секций.
+- Подсчёт общего размера по значениям, хранящимся во вложенных секциях.
+- Изменение существующих значений INI, а также создание ключей и секций при необходимости.
+- Чтение INI-файлов в UTF-8 и сохранение изменённых файлов в UTF-8 без BOM.
+- Возможность дополнительно записать результат выполнения команды в текстовый файл.
 
-## Repository contents
+## Содержимое репозитория
 
 ```text
 INIEx/
-├── INIEx.dpr                 Delphi source
-├── INIEx.dproj               Delphi project
-├── INIEx.res                 Project resource
+├── INIEx.dpr                 Исходный код Delphi
+├── INIEx.dproj               Проект Delphi
+├── INIEx.res                 Ресурс проекта
 └── Win32/
     └── Release/
-        ├── Test.ini          Test data
-        ├── _1_*.bat ...      Command-line test scripts
-        └── INIEx.exe         Generated here after a Release build
+        ├── Test.ini          Тестовые данные
+        ├── _1_*.bat ...      Пакетные файлы для проверки команд
+        └── INIEx.exe         Создаётся здесь после сборки Release
 ```
 
-The test scripts are kept in `Win32/Release` so they can run next to the executable produced by the current project configuration.
+Тестовые скрипты находятся в `Win32/Release`, чтобы их можно было запускать рядом с исполняемым файлом, который создаётся текущей конфигурацией проекта.
 
-## Build
+## Сборка
 
-1. Open `INIEx.dproj` in Delphi.
-2. Select the **Win32** platform and **Release** configuration.
-3. Build the project.
-4. The executable is generated in `Win32\Release\INIEx.exe`.
+1. Откройте `INIEx.dproj` в Delphi.
+2. Выберите платформу **Win32** и конфигурацию **Release**.
+3. Выполните сборку проекта.
+4. Исполняемый файл будет создан по пути `Win32\\Release\\INIEx.exe`.
 
-The project is a console application and uses Delphi RTL units. No FMXBridge, FMXPixie or other third-party package is required by the source shown here.
+Это консольное приложение, использующее модули стандартной библиотеки Delphi RTL. Для сборки исходного кода не требуются FMXBridge, FMXPixie или другие сторонние пакеты.
 
-The checked-in project configuration currently targets Win32. A Win64 build has not been added to this repository configuration.
+В текущей конфигурации проекта указана только платформа Win32. Конфигурация для сборки Win64 в этот репозиторий пока не добавлена.
 
-## Usage
+## Использование
 
 ```text
-INIEx.exe <Command> [switches] ["/o=C:\path\result.txt"] "C:\path\file.ini"
+INIEx.exe <Command> [switches] ["/o=C:\\path\\result.txt"] "C:\\path\\file.ini"
 ```
 
-The INI file path is supplied as the final non-switch argument. The `/o` switch is optional; when specified, the command result is also written to that file. The result is still printed to the console.
+Путь к INI-файлу указывается последним аргументом, не являющимся переключателем. Переключатель `/o` необязателен: при его использовании результат выполнения команды дополнительно записывается в указанный файл. При этом результат по-прежнему выводится и в консоль.
 
-Switch names and command names are case-insensitive. Section paths accept both `\` and `|` as level separators. For example, `Player1|Stats` and `Player1\Stats` refer to the same nested path.
+Регистр букв в названиях команд и переключателей не имеет значения. В путях секций в качестве разделителя уровней можно использовать как `\\`, так и `|`. Например, `Player1|Stats` и `Player1\\Stats` обозначают один и тот же вложенный путь.
 
-### Commands
+### Команды
 
-| Command | Required switches | Result |
+| Команда | Обязательные переключатели | Результат |
 |---|---|---|
-| `IsSectionExists` | `/Sec=<Section>` | `1` if the section exists, otherwise `0` |
-| `IsSubSectionExists` | `/MainSec=<Main> /SubSec=<Path>` | `1` if the nested section exists, otherwise `0` |
-| `IsValueExists` | `/Sec=<Section> /Key=<Key>` | `1` if the key exists, otherwise `0` |
-| `IsSubValueExists` | `/MainSec=<Main> /SubSec=<Path> /Key=<Key>` | `1` if the nested key exists, otherwise `0` |
-| `ReadString` | `/Sec=<Section> /Key=<Key>` | Value of the key; empty when it is not found |
-| `ReadSubString` | `/MainSec=<Main> /SubSec=<Path> /Key=<Key>` | Value of the nested key; empty when it is not found |
-| `GetSectionKeysCount` | `/Sec=<Section>` | Number of keys in the section |
-| `GetSectionKey` | `/Sec=<Section> /Idx=<N>` | Key name at the zero-based index |
-| `GetSubSectionsCount` | `/MainSec=<Main> [/RootOnly=true]` | Number of child sections or descendants |
-| `GetSubSection` | `/MainSec=<Main> /Idx=<N> [/RootOnly=true]` | Child section name at the zero-based index |
-| `GetSubSectionKeysCount` | `/MainSec=<Main> /SubSec=<Path>` | Number of keys in the selected nested section |
-| `GetSubSectionKey` | `/MainSec=<Main> /SubSec=<Path> /Idx=<N>` | Key name at the zero-based index in the nested section |
-| `CalcTotalDiskSizeByte` | `/MainSec=<Main> /Key=<Key>` | Sum of the specified key across descendant sections, in bytes |
-| `SetString` | `/Sec=<Section> /Key=<Key> /Value=<Value>` | `1` when the INI file was updated |
-| `SetSubString` | `/MainSec=<Main> /SubSec=<Path> /Key=<Key> /Value=<Value>` | `1` when the INI file was updated |
+| `IsSectionExists` | `/Sec=<Section>` | `1`, если секция существует, иначе `0` |
+| `IsSubSectionExists` | `/MainSec=<Main> /SubSec=<Path>` | `1`, если вложенная секция существует, иначе `0` |
+| `IsValueExists` | `/Sec=<Section> /Key=<Key>` | `1`, если ключ существует, иначе `0` |
+| `IsSubValueExists` | `/MainSec=<Main> /SubSec=<Path> /Key=<Key>` | `1`, если вложенный ключ существует, иначе `0` |
+| `ReadString` | `/Sec=<Section> /Key=<Key>` | Значение ключа; пустая строка, если ключ не найден |
+| `ReadSubString` | `/MainSec=<Main> /SubSec=<Path> /Key=<Key>` | Значение вложенного ключа; пустая строка, если ключ не найден |
+| `GetSectionKeysCount` | `/Sec=<Section>` | Количество ключей в секции |
+| `GetSectionKey` | `/Sec=<Section> /Idx=<N>` | Имя ключа по индексу, отсчёт которого начинается с нуля |
+| `GetSubSectionsCount` | `/MainSec=<Main> [/RootOnly=true]` | Количество дочерних секций или всех вложенных секций |
+| `GetSubSection` | `/MainSec=<Main> /Idx=<N> [/RootOnly=true]` | Имя дочерней секции по индексу, отсчёт которого начинается с нуля |
+| `GetSubSectionKeysCount` | `/MainSec=<Main> /SubSec=<Path>` | Количество ключей в выбранной вложенной секции |
+| `GetSubSectionKey` | `/MainSec=<Main> /SubSec=<Path> /Idx=<N>` | Имя ключа по индексу в выбранной вложенной секции |
+| `CalcTotalDiskSizeByte` | `/MainSec=<Main> /Key=<Key>` | Сумма значений указанного ключа во всех дочерних секциях, в байтах |
+| `SetString` | `/Sec=<Section> /Key=<Key> /Value=<Value>` | `1`, если INI-файл успешно изменён |
+| `SetSubString` | `/MainSec=<Main> /SubSec=<Path> /Key=<Key> /Value=<Value>` | `1`, если INI-файл успешно изменён |
 
-`/RootOnly` defaults to `false`. With `true`, enumeration returns only direct children of the specified section. With `false`, it returns all descendants, with paths relative to `/MainSec`.
+Переключатель `/RootOnly` по умолчанию имеет значение `false`. При значении `true` перечисляются только непосредственные дочерние секции указанной секции. При значении `false` возвращаются все вложенные секции, а их пути указываются относительно `/MainSec`.
 
-`GetSectionKey`, `GetSubSectionKey` and `GetSubSection` use zero-based indexes. An out-of-range index returns an empty string.
+Команды `GetSectionKey`, `GetSubSectionKey` и `GetSubSection` используют индексы с нуля. Если индекс выходит за допустимые пределы, возвращается пустая строка.
 
-### Size values
+### Значения размера
 
-`CalcTotalDiskSizeByte` parses plain numeric byte values and values with the following suffixes:
+Команда `CalcTotalDiskSizeByte` распознаёт обычные числовые значения в байтах, а также значения со следующими суффиксами:
 
-- `B` — bytes
-- `KB` — kibibytes (1024 bytes)
-- `MB` — 1024 KB
-- `GB` — 1024 MB
-- `TB` — 1024 GB
+- `B` — байты.
+- `KB` — кибибайты (1024 байта).
+- `MB` — 1024 KB.
+- `GB` — 1024 MB.
+- `TB` — 1024 GB.
 
-Hexadecimal values with a `0x` prefix are also accepted. The command searches all descendants of `/MainSec` and adds the values of the requested `/Key` where present.
+Также поддерживаются шестнадцатеричные значения с префиксом `0x`. Команда просматривает все вложенные секции внутри `/MainSec` и суммирует значения указанного ключа `/Key`, если этот ключ присутствует в секции.
 
-### Updating an INI file
+### Изменение INI-файла
 
-`SetString` writes a value into the specified section. `SetSubString` addresses a nested section using `/MainSec` and `/SubSec`. If the target section or key does not exist, the writer creates it. Existing comments and unrelated lines are retained by the text-based writer.
+Команда `SetString` записывает значение в указанную секцию. Команда `SetSubString` работает с вложенной секцией, путь к которой задаётся параметрами `/MainSec` и `/SubSec`. Если целевая секция или ключ не существуют, они будут созданы. Компонент записи, работающий с текстом файла, сохраняет существующие комментарии и остальные строки, не относящиеся к изменению.
 
-The current command-line implementation requires a non-empty `/Value`. Empty values are not supported by `SetString` or `SetSubString` at present. The output file is saved as UTF-8 without a BOM.
+В текущей реализации командной строки параметр `/Value` должен содержать непустое значение. Пустые значения пока не поддерживаются командами `SetString` и `SetSubString`. Изменённый файл сохраняется в UTF-8 без BOM.
 
-Quote a complete switch when its value contains spaces. For example:
-
-```bat
-INIEx.exe SetString /Sec=General /Key=Name "/Value=My application" ".\settings.ini"
-INIEx.exe ReadString /Sec=General /Key=Name ".\settings.ini"
-```
-
-## Examples
-
-### Read a value
+Если значение переключателя содержит пробелы, заключайте весь переключатель в кавычки. Например:
 
 ```bat
-INIEx.exe ReadString /Sec=General /Key=Publisher ".\Test.ini"
+INIEx.exe SetString /Sec=General /Key=Name "/Value=My application" ".\\settings.ini"
+INIEx.exe ReadString /Sec=General /Key=Name ".\\settings.ini"
 ```
 
-### Read from a nested section
+## Примеры
+
+### Чтение значения
 
 ```bat
-INIEx.exe ReadSubString /MainSec=Players /SubSec="Player1|Stats" /Key=Level ".\Test.ini"
+INIEx.exe ReadString /Sec=General /Key=Publisher ".\\Test.ini"
 ```
 
-### Enumerate direct child sections
+### Чтение значения из вложенной секции
 
 ```bat
-INIEx.exe GetSubSectionsCount /MainSec=Players /RootOnly=true ".\Test.ini"
-INIEx.exe GetSubSection /MainSec=Players /Idx=0 /RootOnly=true ".\Test.ini"
+INIEx.exe ReadSubString /MainSec=Players /SubSec="Player1|Stats" /Key=Level ".\\Test.ini"
 ```
 
-### Calculate the total size
+### Перечисление непосредственных дочерних секций
 
 ```bat
-INIEx.exe CalcTotalDiskSizeByte /MainSec=Datas /Key=Size ".\Test.ini"
+INIEx.exe GetSubSectionsCount /MainSec=Players /RootOnly=true ".\\Test.ini"
+INIEx.exe GetSubSection /MainSec=Players /Idx=0 /RootOnly=true ".\\Test.ini"
 ```
 
-### Write a value
+### Подсчёт общего размера
 
 ```bat
-INIEx.exe SetSubString /MainSec=Players /SubSec="Player1|Stats" /Key=Level /Value=12 ".\Test.ini"
+INIEx.exe CalcTotalDiskSizeByte /MainSec=Datas /Key=Size ".\\Test.ini"
 ```
 
-**Note:** write commands modify the supplied INI file. Use a copy when experimenting with important configuration files.
+### Запись значения
 
-## Inno Setup Preprocessor
+```bat
+INIEx.exe SetSubString /MainSec=Players /SubSec="Player1|Stats" /Key=Level /Value=12 ".\\Test.ini"
+```
 
-INIEx can be called from the Inno Setup Preprocessor with `ExecAndGetFirstLine`. The utility runs during compilation; the compiled installer does not need `INIEx.exe` unless the installer script explicitly includes it as a payload.
+**Примечание:** команды записи изменяют указанный INI-файл. При экспериментах с важными конфигурационными файлами используйте их копии.
 
-A small macro example:
+## Препроцессор Inno Setup
+
+INIEx можно вызывать из препроцессора Inno Setup с помощью `ExecAndGetFirstLine`. Утилита запускается во время компиляции; готовому установщику не требуется `INIEx.exe`, если только сам скрипт установщика явно не включает этот файл в состав распространяемых данных.
+
+Пример небольшой макрокоманды:
 
 ```iss
-#define ReadINIEx(Str sFunc, Str sParams) \
-  Local[0] = sFunc + " " + sParams + " """ + AddBackSlash(SourcePath) + "settings.ini" + """ , \
+#define ReadINIEx(Str sFunc, Str sParams) \\
+  Local[0] = sFunc + " " + sParams + " """" + AddBackSlash(SourcePath) + "settings.ini" + """" , \\
   ExecAndGetFirstLine(AddBackSlash(SourcePath) + "INIEx.exe", Local[0], "")
 
 #define AppName ReadINIEx('ReadString', '/Sec=Setup /Key=AppName')
 ```
 
-The executable path in the macro must point to the location of `INIEx.exe`, and the INI path must point to the configuration file used during compilation.
+Путь к исполняемому файлу в макросе должен указывать на расположение `INIEx.exe`, а путь к INI-файлу — на файл конфигурации, используемый во время компиляции.
 
-## Tests
+## Тестирование
 
-Build the project first so that `Win32\Release\INIEx.exe` exists. Then run the numbered `.bat` files in `Win32\Release`. They use `Test.ini` and print the result of each command.
+Сначала соберите проект, чтобы файл `Win32\\Release\\INIEx.exe` был создан. Затем запустите пронумерованные BAT-файлы из каталога `Win32\\Release`. Они используют `Test.ini` и выводят результат выполнения каждой команды.
 
-The write-command tests (`_14_SetString.bat` and `_15_SetSubString.bat`) make temporary copies of `Test.ini` in `%TEMP%`. They do not modify the tracked fixture.
+Тесты команд записи (`_14_SetString.bat` и `_15_SetSubString.bat`) создают временные копии `Test.ini` в каталоге `%TEMP%`. Исходный тестовый файл, хранящийся в репозитории, при этом не изменяется.
 
-The test scripts are manual command-line checks. They are not an automated CI test suite, and they have not been executed in this environment because the Delphi/Windows executable is not available here.
+Тестовые скрипты предназначены для ручной проверки командной строки. Это не автоматизированный набор тестов CI. В данной среде они не запускались, поскольку здесь недоступен исполняемый файл, собранный средствами Delphi для Windows.
 
-## Exit codes
+## Коды завершения
 
-| Code | Meaning |
+| Код | Значение |
 |---:|---|
-| `0` | Command completed successfully |
-| `1` | No command-line arguments were supplied; short help is printed |
-| `2` | An error occurred; the message is printed with the `[error]` prefix |
+| `0` | Команда успешно выполнена |
+| `1` | Аргументы командной строки не указаны; выведена краткая справка |
+| `2` | Произошла ошибка; сообщение выведено с префиксом `[error]` |
 
-## License
+## Лицензия
 
-No license file is currently included. Until a license is chosen and added by the author, do not assume that public availability grants permission to redistribute or modify the source.
+В настоящий момент в репозитории нет файла лицензии. Пока автор не выбрал и не добавил лицензию, не следует считать, что публичная доступность репозитория автоматически даёт право распространять или изменять исходный код.
