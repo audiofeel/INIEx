@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>INIEx</title>
+  <desc>Flat geometric icon: an INI configuration document with a section header and key-value rows.</desc>
+  <rect x="8" y="8" width="496" height="496" rx="104" fill="#182636"/>
+  <rect x="9.5" y="9.5" width="493" height="493" rx="102.5" fill="none" stroke="#34475A" stroke-width="3"/>
+
+  <!-- Configuration file -->
+  <path d="M145 66h164l78 78v296c0 12.2-9.8 22-22 22H145c-12.2 0-22-9.8-22-22V88c0-12.2 9.8-22 22-22Z" fill="#F2F4F3"/>
+  <path d="M309 66v57c0 11.6 9.4 21 21 21h57Z" fill="#CBD5D7"/>
+  <path d="M309 66v57c0 11.6 9.4 21 21 21h57" fill="none" stroke="#AAB9BC" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- INI section marker: [ ] -->
+  <path d="M185 178h-18v58h18M247 178h18v58h-18" fill="none" stroke="#13877F" stroke-width="13" stroke-linecap="square" stroke-linejoin="miter"/>
+  <rect x="286" y="181" width="65" height="12" rx="6" fill="#506474"/>
+  <rect x="286" y="207" width="44" height="9" rx="4.5" fill="#A2B0B2"/>
+
+  <!-- Key = value rows -->
+  <rect x="165" y="278" width="72" height="13" rx="6.5" fill="#405565"/>
+  <path d="M253 282h13m-13 7h13" stroke="#C18A43" stroke-width="4" stroke-linecap="round"/>
+  <rect x="286" y="278" width="61" height="13" rx="6.5" fill="#91A2A8"/>
+
+  <rect x="165" y="326" width="53" height="13" rx="6.5" fill="#405565"/>
+  <path d="M234 330h13m-13 7h13" stroke="#C18A43" stroke-width="4" stroke-linecap="round"/>
+  <rect x="267" y="326" width="80" height="13" rx="6.5" fill="#91A2A8"/>
+
+  <rect x="165" y="374" width="64" height="13" rx="6.5" fill="#405565"/>
+  <path d="M245 378h13m-13 7h13" stroke="#C18A43" stroke-width="4" stroke-linecap="round"/>
+  <rect x="278" y="374" width="69" height="13" rx="6.5" fill="#91A2A8"/>
+</svg>
