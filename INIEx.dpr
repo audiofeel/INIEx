@@ -1,13 +1,9 @@
 program INIEx;
 
 {$APPTYPE CONSOLE}
+
 {$WEAKLINKRTTI ON}
 {$RTTI EXPLICIT METHODS([]) PROPERTIES([]) FIELDS([])}
-{ Light variant: NO uses clause at all (System only).
-  System.SysUtils / System.Classes / System.Math are replaced by small local
-  helpers and kernel32 imports declared below. Command syntax, output format
-  and exit codes (0 ok, 1 no args, 2 error) are unchanged.
-  NOT compiled/tested by the author of this edit. }
 
 type
   TStrArr = array of string;
@@ -121,7 +117,6 @@ begin
 end;
 
 { ====================== Small RTL replacements ============================= }
-
 function FAIntToStr(Value: Int64): string;
 var
   S: ShortString;
@@ -275,7 +270,6 @@ begin
 end;
 
 { ============================== File I/O =================================== }
-
 // Reads the whole file as UTF-8 (a UTF-8 BOM is skipped).
 function ReadTextUtf8(const FileName: string): string;
 var
@@ -468,7 +462,6 @@ begin
 end;
 
 { ====== WRITE helpers (minimal dependencies; preserve comments/order) ====== }
-
 function IsSectionLine(const Line: string): Boolean;
 begin
   Result := (Line <> '') and (Line[1] = '[') and (Line[Length(Line)] = ']');
